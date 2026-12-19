@@ -100,6 +100,12 @@ html {
   }
 }
 
+/* Mientras el modal de reserva/pago está abierto, oculta los CTAs flotantes
+   para que no tapen el motor de reservas. */
+body.booking-modal-open .floating-ctas {
+  display: none;
+}
+
 .floating-btn {
   width: 56px;
   height: 56px;

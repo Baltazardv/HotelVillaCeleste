@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // Motor de reservas externo del hotel (proveedor "R2", com-r2.com).
 // Equivale al embed que entregó el proveedor: un <iframe> más un listener de
@@ -33,14 +34,17 @@ export default function BookingWidget() {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
-  // Bloquea el scroll del documento mientras el modal está abierto.
+  // Bloquea el scroll del documento y oculta los CTAs flotantes (WhatsApp /
+  // teléfono) mientras el modal está abierto, para que no tapen la reserva/pago.
   useEffect(() => {
     if (!overlayUrl) return
     const html = document.documentElement
     const prev = html.style.overflow
     html.style.overflow = 'hidden'
+    document.body.classList.add('booking-modal-open')
     return () => {
       html.style.overflow = prev
+      document.body.classList.remove('booking-modal-open')
     }
   }, [overlayUrl])
 
@@ -57,7 +61,7 @@ export default function BookingWidget() {
         scrolling="no"
         loading="lazy"
       />
-      {overlayUrl && (
+      {overlayUrl && createPortal(
         <div
           style={{
             position: 'fixed',
@@ -95,7 +99,8 @@ export default function BookingWidget() {
             allow="payment *"
             style={{ flex: 1, width: '100%', border: 'none' }}
           />
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )
